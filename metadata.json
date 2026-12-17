@@ -1,0 +1,6 @@
+{
+  "name": "School App",
+  "description": "Role-isolated School Management Android app for Director, Principal, Teacher, and Student with live Firestore, offline PDF receipts, AI Study Helper, and WhatsApp OTP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
