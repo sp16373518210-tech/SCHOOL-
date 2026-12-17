@@ -1,0 +1,540 @@
+{
+  "entities": {
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "Global dynamic school branding, academic session, fee tax/refund policy, and admin configuration.",
+      "type": "object",
+      "properties": {
+        "schoolName": { "type": "string", "description": "Dynamic school display name (defaults to SCHOOL APPLICATION)." },
+        "tagline": { "type": "string", "description": "Dynamic splash/header tagline." },
+        "logoUrl": { "type": "string", "description": "Optional school logo URL or compressed base64 data URI." },
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "officialEmail": { "type": "string" },
+        "helpEmail": { "type": "string" },
+        "gstin": { "type": "string" },
+        "taxEnabled": { "type": "boolean" },
+        "taxPercent": { "type": "number" },
+        "refundPolicyBullets": { "type": "array" },
+        "session": { "type": "string" },
+        "classes": { "type": "array" },
+        "thoughtOfDay": { "type": "string" },
+        "thoughtAuthor": { "type": "string" },
+        "instagramUrl": { "type": "string" },
+        "facebookUrl": { "type": "string" },
+        "youtubeUrl": { "type": "string" },
+        "primaryDirectorEmail": { "type": "string" },
+        "coDirectorEmails": { "type": "array" },
+        "requireWhatsAppOtp": { "type": "boolean" },
+        "requireSchoolPassword": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolName", "tagline", "primaryDirectorEmail", "updatedAt"]
+    },
+    "BridgeSecrets": {
+      "title": "BridgeSecrets",
+      "description": "Director-only WhatsApp Bridge server configuration and English admission welcome template.",
+      "type": "object",
+      "properties": {
+        "whatsappBridgeUrl": { "type": "string" },
+        "whatsappBridgeApiKey": { "type": "string" },
+        "sendOtpOnLogin": { "type": "boolean" },
+        "sendWelcomeOnAdmission": { "type": "boolean" },
+        "admissionMessageTemplate": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sendOtpOnLogin", "sendWelcomeOnAdmission", "updatedAt"]
+    },
+    "UserRole": {
+      "title": "UserRole",
+      "description": "Authoritative role directory keyed by lowercase Gmail.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["director", "principal", "teacher", "student"] },
+        "profileId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone1": { "type": "string" },
+        "assignedClasses": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "profileId", "status", "createdAt", "updatedAt"]
+    },
+    "DirectorProfile": {
+      "title": "DirectorProfile",
+      "description": "Director-only profile records invisible to Principal, Teacher, and Student.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "fullName": { "type": "string" },
+        "title": { "type": "string" },
+        "phone1": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "fullName", "status", "createdAt", "updatedAt"]
+    },
+    "PrincipalProfile": {
+      "title": "PrincipalProfile",
+      "description": "Principal profile records visible to Director and self only.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "fullName": { "type": "string" },
+        "empId": { "type": "string" },
+        "phone1": { "type": "string" },
+        "phone2": { "type": "string" },
+        "qualification": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "fullName", "phone1", "status", "createdAt", "updatedAt"]
+    },
+    "TeacherProfile": {
+      "title": "TeacherProfile",
+      "description": "Teacher profile records visible to Director, Principal, and the owning Teacher only.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "empId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone1": { "type": "string" },
+        "phone2": { "type": "string" },
+        "assignedClasses": { "type": "array" },
+        "subjects": { "type": "array" },
+        "classTeacherOf": { "type": "string" },
+        "qualification": { "type": "string" },
+        "aadhaarMasked": { "type": "string" },
+        "aadhaarEncrypted": { "type": "string" },
+        "joiningDate": { "type": "string" },
+        "salary": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "empId", "fullName", "phone1", "assignedClasses", "status", "createdAt", "updatedAt"]
+    },
+    "StaffProfile": {
+      "title": "StaffProfile",
+      "description": "Non-teaching staff records visible to Director and Principal only.",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "staffRole": { "type": "string" },
+        "phone1": { "type": "string" },
+        "phone2": { "type": "string" },
+        "address": { "type": "string" },
+        "aadhaarMasked": { "type": "string" },
+        "joiningDate": { "type": "string" },
+        "salary": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["staffId", "fullName", "staffRole", "phone1", "status", "createdAt", "updatedAt"]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Student admission and academic profile.",
+      "type": "object",
+      "properties": {
+        "admissionNo": { "type": "string" },
+        "rollNo": { "type": "integer" },
+        "className": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "schoolPasswordHash": { "type": "string" },
+        "dob": { "type": "string" },
+        "gender": { "type": "string" },
+        "bloodGroup": { "type": "string" },
+        "address": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "motherName": { "type": "string" },
+        "studentAadhaar": { "type": "string" },
+        "fatherAadhaar": { "type": "string" },
+        "phone1": { "type": "string" },
+        "phone2": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "teacherEmails": { "type": "array" },
+        "monthlyFee": { "type": "number" },
+        "annualFee": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["admissionNo", "rollNo", "className", "fullName", "email", "schoolPasswordHash", "fatherName", "motherName", "phone1", "teacherEmails", "status", "createdAt", "updatedAt"]
+    },
+    "PasswordResetCode": {
+      "title": "PasswordResetCode",
+      "description": "4-digit Teacher-generated password reset verification code for students.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "code": { "type": "string" },
+        "enteredCode": { "type": "string" },
+        "expiresAtMillis": { "type": "integer" },
+        "generatedByEmail": { "type": "string" },
+        "generatedByName": { "type": "string" },
+        "used": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentEmail", "code", "expiresAtMillis", "generatedByEmail", "used", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Per-class dynamic subjects managed by Director/Principal/Teachers.",
+      "type": "object",
+      "properties": {
+        "className": { "type": "string" },
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["className", "name", "archived", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance entry for student, teacher, or staff.",
+      "type": "object",
+      "properties": {
+        "personId": { "type": "string" },
+        "personEmail": { "type": "string" },
+        "personName": { "type": "string" },
+        "personType": { "type": "string", "enum": ["student", "teacher", "staff"] },
+        "className": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "status": { "type": "string", "enum": ["P", "A", "L", "LV", "H"] },
+        "markedByEmail": { "type": "string" },
+        "teacherEmails": { "type": "array" },
+        "checkInTime": { "type": "string" },
+        "checkOutTime": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["personId", "personEmail", "personType", "dateIso", "status", "markedByEmail", "createdAt", "updatedAt"]
+    },
+    "Holiday": {
+      "title": "Holiday",
+      "description": "School-wide holidays excluded from working day calculations.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "startDateIso": { "type": "string" },
+        "endDateIso": { "type": "string" },
+        "description": { "type": "string" },
+        "createdByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "startDateIso", "endDateIso", "createdByEmail", "createdAt"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Leave applications for students and teachers.",
+      "type": "object",
+      "properties": {
+        "applicantId": { "type": "string" },
+        "applicantEmail": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "applicantRole": { "type": "string", "enum": ["student", "teacher"] },
+        "className": { "type": "string" },
+        "teacherEmails": { "type": "array" },
+        "leaveType": { "type": "string" },
+        "startDateIso": { "type": "string" },
+        "endDateIso": { "type": "string" },
+        "daysCount": { "type": "integer" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "reviewerRemark": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicantId", "applicantEmail", "applicantName", "applicantRole", "leaveType", "startDateIso", "endDateIso", "daysCount", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Homework": {
+      "title": "Homework",
+      "description": "Class homework assignments.",
+      "type": "object",
+      "properties": {
+        "className": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "title": { "type": "string" },
+        "instructions": { "type": "string" },
+        "dueDateIso": { "type": "string" },
+        "assignedByEmail": { "type": "string" },
+        "assignedByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["className", "subjectName", "title", "dueDateIso", "assignedByEmail", "createdAt", "updatedAt"]
+    },
+    "HomeworkSubmission": {
+      "title": "HomeworkSubmission",
+      "description": "Student homework submission and teacher grading status.",
+      "type": "object",
+      "properties": {
+        "homeworkId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "studentName": { "type": "string" },
+        "className": { "type": "string" },
+        "teacherEmails": { "type": "array" },
+        "answerText": { "type": "string" },
+        "status": { "type": "string", "enum": ["Submitted", "Graded"] },
+        "teacherRemark": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["homeworkId", "studentId", "studentEmail", "className", "answerText", "status", "createdAt", "updatedAt"]
+    },
+    "TestExam": {
+      "title": "TestExam",
+      "description": "Class test metadata created by teachers or admins.",
+      "type": "object",
+      "properties": {
+        "className": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "title": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "maxMarks": { "type": "number" },
+        "createdByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["className", "subjectName", "title", "dateIso", "maxMarks", "createdByEmail", "createdAt"]
+    },
+    "TestResult": {
+      "title": "TestResult",
+      "description": "Immutable student test score record with auto-calculated percentage.",
+      "type": "object",
+      "properties": {
+        "testId": { "type": "string" },
+        "testTitle": { "type": "string" },
+        "className": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "studentName": { "type": "string" },
+        "teacherEmails": { "type": "array" },
+        "marksObtained": { "type": "number" },
+        "maxMarks": { "type": "number" },
+        "percentage": { "type": "number" },
+        "grade": { "type": "string" },
+        "recordedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["testId", "testTitle", "className", "subjectName", "studentId", "studentEmail", "marksObtained", "maxMarks", "percentage", "grade", "recordedByEmail", "createdAt", "updatedAt"]
+    },
+    "FeeLedger": {
+      "title": "FeeLedger",
+      "description": "Student monthly/annual fee plan and installment schedule.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "studentName": { "type": "string" },
+        "admissionNo": { "type": "string" },
+        "className": { "type": "string" },
+        "teacherEmails": { "type": "array" },
+        "monthlyFee": { "type": "number" },
+        "annualFee": { "type": "number" },
+        "totalFee": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "installments": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentEmail", "studentName", "className", "totalFee", "paidAmount", "createdAt", "updatedAt"]
+    },
+    "FeePayment": {
+      "title": "FeePayment",
+      "description": "Immutable fee payment receipt with Received By tracking.",
+      "type": "object",
+      "properties": {
+        "receiptNo": { "type": "string" },
+        "receiptUuid": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "studentName": { "type": "string" },
+        "admissionNo": { "type": "string" },
+        "studentAddress": { "type": "string" },
+        "className": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "baseAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "taxPercent": { "type": "number" },
+        "paymentType": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "receivedByName": { "type": "string" },
+        "receivedByEmail": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["receiptNo", "receiptUuid", "studentId", "studentEmail", "studentName", "className", "amount", "paymentType", "paymentMethod", "dateIso", "receivedByName", "receivedByEmail", "createdAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "In-app school or class notices (never sent to WhatsApp).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["General", "Holiday", "Urgent", "Exam"] },
+        "targetClass": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorEmail": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "targetClass", "authorName", "authorEmail", "createdAt"]
+    },
+    "TimetableSlot": {
+      "title": "TimetableSlot",
+      "description": "Weekly class schedule slots.",
+      "type": "object",
+      "properties": {
+        "className": { "type": "string" },
+        "dayOfWeek": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "teacherEmail": { "type": "string" },
+        "room": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["className", "dayOfWeek", "startTime", "endTime", "subjectName", "teacherName", "createdAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Class study materials and syllabus topics.",
+      "type": "object",
+      "properties": {
+        "className": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "resourceUrl": { "type": "string" },
+        "materialType": { "type": "string", "enum": ["Note", "PDF", "Syllabus"] },
+        "completedByStudents": { "type": "array" },
+        "authorEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["className", "subjectName", "title", "materialType", "authorEmail", "createdAt"]
+    },
+    "Doubt": {
+      "title": "Doubt",
+      "description": "Student-to-teacher subject doubts.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "studentName": { "type": "string" },
+        "className": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "question": { "type": "string" },
+        "reply": { "type": "string" },
+        "repliedByName": { "type": "string" },
+        "status": { "type": "string", "enum": ["Open", "Answered"] },
+        "teacherEmails": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentEmail", "studentName", "className", "subjectName", "question", "status", "createdAt", "updatedAt"]
+    },
+    "HelpRequest": {
+      "title": "HelpRequest",
+      "description": "Password unlock and help requests triggered after 5 failed attempts.",
+      "type": "object",
+      "properties": {
+        "requesterEmail": { "type": "string" },
+        "requesterName": { "type": "string" },
+        "phone": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["Open", "Resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requesterEmail", "message", "status", "createdAt", "updatedAt"]
+    },
+    "LoginActivity": {
+      "title": "LoginActivity",
+      "description": "User sign-in history timestamps and device info.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "deviceModel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "role", "deviceModel", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Director-only audit log for Aadhaar reveals, admin transfers, and deletions.",
+      "type": "object",
+      "properties": {
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorEmail", "action", "details", "createdAt"]
+    },
+    "FeedbackItem": {
+      "title": "FeedbackItem",
+      "description": "Student/parent feedback inbox.",
+      "type": "object",
+      "properties": {
+        "senderEmail": { "type": "string" },
+        "senderName": { "type": "string" },
+        "category": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderEmail", "senderName", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/school": { "schema": { "$ref": "#/entities/SchoolSettings" }, "description": "Global dynamic school settings and branding." },
+    "/settings/bridgeSecrets": { "schema": { "$ref": "#/entities/BridgeSecrets" }, "description": "Director/Principal WhatsApp bridge settings." },
+    "/userRoles/{email}": { "schema": { "$ref": "#/entities/UserRole" }, "description": "Role routing document keyed by lowercase Gmail." },
+    "/directors/{directorId}": { "schema": { "$ref": "#/entities/DirectorProfile" }, "description": "Director profiles (Director only)." },
+    "/principals/{principalId}": { "schema": { "$ref": "#/entities/PrincipalProfile" }, "description": "Principal profiles (Director and self only)." },
+    "/teachers/{teacherId}": { "schema": { "$ref": "#/entities/TeacherProfile" }, "description": "Teacher profiles (Director, Principal, and self only)." },
+    "/staff/{staffId}": { "schema": { "$ref": "#/entities/StaffProfile" }, "description": "Staff directory (Director and Principal only)." },
+    "/students/{studentId}": { "schema": { "$ref": "#/entities/StudentProfile" }, "description": "Student profiles (Director, Principal, assigned Teacher, and self)." },
+    "/passwordResets/{studentId}": { "schema": { "$ref": "#/entities/PasswordResetCode" }, "description": "4-digit Teacher-generated reset code for student password reset." },
+    "/subjects/{subjectId}": { "schema": { "$ref": "#/entities/Subject" }, "description": "Dynamic per-class subjects." },
+    "/attendance/{recordId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Daily attendance records." },
+    "/holidays/{holidayId}": { "schema": { "$ref": "#/entities/Holiday" }, "description": "School holidays." },
+    "/leaves/{leaveId}": { "schema": { "$ref": "#/entities/LeaveRequest" }, "description": "Student and teacher leave requests." },
+    "/homework/{hwId}": { "schema": { "$ref": "#/entities/Homework" }, "description": "Class homework assignments." },
+    "/homeworkSubmissions/{subId}": { "schema": { "$ref": "#/entities/HomeworkSubmission" }, "description": "Student homework submissions." },
+    "/tests/{testId}": { "schema": { "$ref": "#/entities/TestExam" }, "description": "Class tests." },
+    "/testResults/{resultId}": { "schema": { "$ref": "#/entities/TestResult" }, "description": "Permanent test scores and percentages." },
+    "/feeLedgers/{studentId}": { "schema": { "$ref": "#/entities/FeeLedger" }, "description": "Student fee ledger and installment breakdown." },
+    "/feePayments/{paymentId}": { "schema": { "$ref": "#/entities/FeePayment" }, "description": "Immutable fee payment receipts." },
+    "/notices/{noticeId}": { "schema": { "$ref": "#/entities/Notice" }, "description": "In-app school notices." },
+    "/timetable/{slotId}": { "schema": { "$ref": "#/entities/TimetableSlot" }, "description": "Weekly timetable slots." },
+    "/materials/{materialId}": { "schema": { "$ref": "#/entities/StudyMaterial" }, "description": "Study material and syllabus items." },
+    "/doubts/{doubtId}": { "schema": { "$ref": "#/entities/Doubt" }, "description": "Student academic doubts." },
+    "/helpRequests/{requestId}": { "schema": { "$ref": "#/entities/HelpRequest" }, "description": "Password unlock and help inbox requests." },
+    "/users/{userId}/loginActivity/{entryId}": { "schema": { "$ref": "#/entities/LoginActivity" }, "description": "Per-user login history." },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Director-only audit log." },
+    "/feedback/{feedbackId}": { "schema": { "$ref": "#/entities/FeedbackItem" }, "description": "Student and parent feedback." }
+  }
+}

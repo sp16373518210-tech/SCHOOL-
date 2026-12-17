@@ -1,0 +1,16 @@
+{
+  "name": "school-whatsapp-bridge",
+  "version": "1.0.0",
+  "description": "Companion WhatsApp Baileys bridge strictly for 4-digit Login OTP and English Admission Welcome messages.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.9",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "pino": "^9.6.0",
+    "qrcode": "^1.5.4"
+  }
+}
